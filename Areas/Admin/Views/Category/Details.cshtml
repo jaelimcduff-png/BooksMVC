@@ -1,0 +1,24 @@
+﻿@model Category
+
+<h1 class="mt-4">Category Details</h1>
+
+<table class="table table-bordered table-striped mt-3">
+    <thead>
+        <tr>
+  
+            <th class="fw-bold">Name</th>
+            <th class="fw-bold">Description</th>
+        </tr>
+    </thead>
+    <tbody>
+        <div class="container">
+            <tr>
+                <td>@Model.Name</td>
+                <td>@Model.Description</td>
+            </tr>          
+        </div>
+    </tbody>
+</table>
+<div class="col-md-12 text-end">
+    <a asp-area="Admin" asp-controller="Category" asp-action="Index" class="btn btn-primary mt-2">Back</a>
+</div>
