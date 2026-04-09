@@ -18,6 +18,6 @@ namespace Books.Models
         [DisplayName("Category")]
         public int CategoryID { get; set; }
         [ForeignKey("CategoryID")]
-        public Category? cateogry { get; set; }//Navigational Property
+        public Category? category { get; set; }//Navigational Property
     }
 }

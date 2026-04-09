@@ -23,6 +23,7 @@ namespace Books.Areas.Admin.Controllers
 
             return View(listOfBooks);
         }
+
         [HttpGet]
         public IActionResult Create()
         {
@@ -45,6 +46,7 @@ namespace Books.Areas.Admin.Controllers
             bookWithCategoriesVMobj.ListOfCategories = listOfCategories;
             return View(bookWithCategoriesVMobj);
         }
+
         [HttpPost]
         public IActionResult Create(BookWithCategoriesVM bookWithCategoriesVMobj, IFormFile imgFile)
         {
@@ -68,6 +70,7 @@ namespace Books.Areas.Admin.Controllers
             }
             return View(bookWithCategoriesVMobj);//If the model state is not valid, we want to return the user back to the Create view, and we want to pass in the newBook object that they just tried to create so that they can see what they did wrong.
         }
+
         [HttpGet]
         public IActionResult Edit(int id)
         {
@@ -80,34 +83,44 @@ namespace Books.Areas.Admin.Controllers
                     Value = o.CategoryId.ToString()
                 });
 
-            ViewBag.ListOfCategories = listOfCategories;
-
-            return View(book);
+            BookWithCategoriesVM bookWithCategoriesVM = new BookWithCategoriesVM();
+            bookWithCategoriesVM.Book = book;
+            bookWithCategoriesVM.ListOfCategories = listOfCategories;
+            return View(bookWithCategoriesVM);
         }
+
         [HttpPost]
-        public IActionResult Edit(int id, Book book, IFormFile imgFile)
+        public IActionResult Edit(BookWithCategoriesVM bookWithCategoriesVMobj, IFormFile? imgFile)
         {
-            if (ModelState.IsValid)
+            string wwwrootPath = _environment.WebRootPath;
+
+            if(ModelState.IsValid)
             {
-                string wwwrootPath = _environment.WebRootPath;
-
-                if (imgFile != null)
+                if(imgFile !=null)
                 {
-                    using (var fileStream = new FileStream(Path.Combine(wwwrootPath, @"Images\" + imgFile.FileName), FileMode.Create))
+                    if(!string.IsNullOrEmpty(bookWithCategoriesVMobj.Book.ImgUrl))
                     {
-                        imgFile.CopyTo(fileStream);//Saves the file in the specified location.
-                    }
-                    //save the url in the Book model
-                    book.ImgUrl = @"\Images\" + imgFile.FileName;
-                }
+                        var oldImgPath = Path.Combine(wwwrootPath, bookWithCategoriesVMobj.Book.ImgUrl.TrimStart('\\'));
 
-                _dbContext.Books.Update(book);
+                        if(System.IO.File.Exists(oldImgPath))
+                        {
+                            System.IO.File.Delete(oldImgPath);
+                        }
+                    }
+                    using (var fileStream = new FileStream(Path.Combine(wwwrootPath, @"\Images" + imgFile.FileName), FileMode.Create))
+                    {
+                        imgFile.CopyTo(fileStream);
+                    }
+                    bookWithCategoriesVMobj.Book.ImgUrl = @"\Images\" + imgFile.FileName;
+                }
+                _dbContext.Books.Update(bookWithCategoriesVMobj.Book);
                 _dbContext.SaveChanges();
 
                 return RedirectToAction("Index");
             }
-            return View(book);
+            return View(bookWithCategoriesVMobj);
         }
+
         [HttpGet]
         public IActionResult Delete(int id)
         {
@@ -115,6 +128,7 @@ namespace Books.Areas.Admin.Controllers
 
             return View(book);
         }
+
         [HttpPost]
         [ActionName("Delete")]
         public IActionResult DeletePOST(int id)
