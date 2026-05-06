@@ -6,9 +6,7 @@
 
     <form asp-action="Create" enctype="multipart/form-data">
 
-        @*If copying this page or any other cshtml page then can do that just change the asp-for's for each one. Now if not using the ViewModel method the "@model" string at the top may be different. Like it may just be "@model Book". Because we did ViewModel we had to create the ViewModel string up there. *@
-
-        @*Book Title*@
+   
         <div asp-validation-summary="All" class="text-danger"></div>
         <div class="form-group row m-4">
             <label asp-for="Book.BookTitle" class="control-label col-2"></label>
@@ -18,7 +16,7 @@
             </div>
         </div>
 
-        @*Book Author*@
+    
         <div class="form-group row m-4">
             <label asp-for="Book.Author" class="control-label col-2"></label>
             <div>
@@ -27,7 +25,7 @@
             </div>
         </div>
 
-        @*Book Description*@
+
         <div class="form-group row m-4">
             <label asp-for="Book.Description" class="control-label col-2"></label>
             <div>
@@ -36,7 +34,6 @@
             </div>
         </div>
 
-        @*Book Price*@
         <div class="form-group row m-4">
             <label asp-for="Book.Price" class="control-label col-2"></label>
             <div>
@@ -67,7 +64,7 @@
             </div>
         </div> *@
 
-        @*Book Category*@
+ 
         <div class="form-group row m-4">
             <label asp-for="Book.CategoryID" class="control-label col-2"></label>
             <div>
@@ -78,7 +75,7 @@
             </div>
         </div>
 
-        @*Book Image URL*@
+
         <div class="form-group row m-4">
             <label asp-for="Book.ImgUrl" class="control-label col-2"></label>
             <div>
@@ -86,13 +83,13 @@
             </div>
         </div>
 
-        @*Submit Book Button*@
+
         <div class="form-group m-4">
             <input type="submit" value="Create New Book" class="form-control btn btn-primary" />
         </div>
     </form>
 
-    @*Can bring in this partial line so it can do client side validation, but do not go into server side additional custom validation. Like CategoryController > Create Functionality*@
+  
     @section Scripts
     {
         <partial name="_ValidationScriptsPartial" />

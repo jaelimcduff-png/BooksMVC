@@ -4,24 +4,24 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Books.Data
 {
-    public class BooksDbContext : IdentityDbContext // When looking here, do not need to add the "Identity" part. It is more complex than needed.
+    public class BooksDbContext : IdentityDbContext //do not need to add identity because its not needed
     {
-        public BooksDbContext(DbContextOptions<BooksDbContext> options) //This is the dependancy injection
-            : base(options)
+        public BooksDbContext(DbContextOptions<BooksDbContext> options) : base(options) //dependency injection
         {
+
         }
 
-        public DbSet<Category> Categories { get; set; }
-        public DbSet<Book> Books { get; set; }
-        public DbSet<ApplicationUser> ApplicationUsers { get; set; }
+        public DbSet<Category> Categories { get; set; }  //this is a table in the database
+		public DbSet<Book> Books { get; set; }  //this is a table in the database
+		public DbSet<ApplicationUser> ApplicationUsers { get; set; }
         public DbSet<CartItem> CartItems { get; set; }
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        protected override void OnModelCreating(ModelBuilder modelBuilder) 
         {
             {
-                base.OnModelCreating(modelBuilder);
+                base.OnModelCreating(modelBuilder); //this is required when using IdentityDbContext, it sets up the tables for user authentication and authorization
 
-                modelBuilder.Entity<Category>().HasData(
+				modelBuilder.Entity<Category>().HasData(
                     new Category {CategoryId = 1, Name = "Travel", Description = "This is the desription for the travel category." },
                     new Category { CategoryId = 2, Name = "Fiction", Description = "This is the desription for the fiction category." },
                     new Category { CategoryId = 3, Name = "Technology", Description = "This is the desription for the technology category." }
@@ -29,33 +29,15 @@ namespace Books.Data
                 modelBuilder.Entity<Book>().HasData(
                     new Book
                     {
-                        BookId = 1,
-                        BookTitle = "Harry Potter and the Prisoner of Azkaban",
-                        Author = "J.K. Rowling",
-                        Description = "When the Knight Bus crashes through the darkness and screeches to a halt in front of him, it's the start of another far from ordinary year at Hogwarts for Harry Potter.",
-                        Price = 22.91m,
-                        CategoryID = 2,
-                        ImgUrl = ""
+                        BookId = 1, BookTitle = "Harry Potter and the Prisoner of Azkaban", Author = "J.K. Rowling", Description = "When the Knight Bus crashes through the darkness and screeches to a halt in front of him, it's the start of another far from ordinary year at Hogwarts for Harry Potter.", Price = 22.91m, CategoryID = 2, ImgUrl = ""
                     },
                     new Book
                     {
-                        BookId = 2,
-                        BookTitle = "USA National Parks: Lands of Wonder",
-                        Author = "DK Travel",
-                        Description = "The USA's National Parks truly are places of wonder: staggering landscapes of jaw-dropping dimensions and incredible diversity where you can stand on the very edge of civilization. They are the earth's breathing spaces, precious places to conserve nature and wildlife for future generations.",
-                        Price = 16.80m,
-                        CategoryID = 1,
-                        ImgUrl = ""
+                        BookId = 2, BookTitle = "USA National Parks: Lands of Wonder", Author = "DK Travel", Description = "The USA's National Parks truly are places of wonder: staggering landscapes of jaw-dropping dimensions and incredible diversity where you can stand on the very edge of civilization. They are the earth's breathing spaces, precious places to conserve nature and wildlife for future generations.", Price = 16.80m,  CategoryID = 1,  ImgUrl = ""
                     },
                     new Book
                     {
-                        BookId = 3,
-                        BookTitle = "OCP Oracle Certified Professional Java SE 17 Developer Study Guide: Exam 1Z0-829",
-                        Author = "Scott Selikoff",
-                        Description = "In the OCP Oracle Certified Professional Java SE 17 Developer Study Guide: Exam 1Z0-829, you'll find accessible and essential test prep material for the in-demand and practical OCP Java SE 17 Developer certification.",
-                        Price = 36.99m,
-                        CategoryID = 3,
-                        ImgUrl = ""
+                        BookId = 3, BookTitle = "OCP Oracle Certified Professional Java SE 17 Developer Study Guide: Exam 1Z0-829", Author = "Scott Selikoff", Description = "In the OCP Oracle Certified Professional Java SE 17 Developer Study Guide: Exam 1Z0-829, you'll find accessible and essential test prep material for the in-demand and practical OCP Java SE 17 Developer certification.", Price = 36.99m, CategoryID = 3, ImgUrl = ""
                     }
                     );
             }

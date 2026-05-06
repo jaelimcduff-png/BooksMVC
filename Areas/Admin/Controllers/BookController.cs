@@ -3,6 +3,7 @@ using Books.Models;
 using Books.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace Books.Areas.Admin.Controllers
 {
@@ -10,45 +11,43 @@ namespace Books.Areas.Admin.Controllers
     public class BookController : Controller
     {
         private readonly BooksDbContext _dbContext;
-        private IWebHostEnvironment _environment;
+        private IWebHostEnvironment _environment; //to access wwroot folder to upload image file 
 
-        public BookController(BooksDbContext dbContext, IWebHostEnvironment environment)//Dependency Injection
+        public BookController(BooksDbContext dbContext, IWebHostEnvironment environment)//dependency Injection
         {
             _dbContext = dbContext;
             _environment = environment;
         }
-        public IActionResult Index()//Index Page Made Myself
+        public IActionResult Index()
         {
-            var listOfBooks = _dbContext.Books.ToList();
+            var listOfBooks = _dbContext.Books.Include(c => c.Category).ToList(); //eager loading: we are loading the related category data at the same time as we are loading the book data, so that we can access the category data in the view without having to make another database call.
 
-            return View(listOfBooks);
+			return View(listOfBooks);
         }
 
         [HttpGet]
         public IActionResult Create()
         {
-            IEnumerable<SelectListItem> listOfCategories = _dbContext.Categories.ToList().Select(
+            IEnumerable<SelectListItem> categoryList = _dbContext.Categories.ToList().Select(
                 o => new SelectListItem
                 {
                     Text = o.Name,
                     Value = o.CategoryId.ToString()
                 });
-            //PROJECTION: taking an object of a certian data type and projecting it (transforming it) into something else.
-
-            //ViewBag.ListOfCategories = listOfCategories;//Plugged in the set of SelectListItems into the ViewBag's ListOfCategories variable.
-
-            //ViewData["ListOfCategoriesVD"] = listOfCategories;//ViewData is a dictionary, so we have to use a string key to access the value that we want to pass to the view.
-
-            //ViewModel: A ViewModel is used to support a complex view when the view is supposed to display data from multiple models.
-            //These four lines are for the ViewModel
-            BookWithCategoriesVM bookWithCategoriesVMobj = new BookWithCategoriesVM();
+			//projection - taking a object of a certain data type and projecting it to a different data type
+			//ViewBag.ListOfCategories = categoryList;  //plugged in the set of selectlist items into the viewbag's list of categories variable - view bag lets us pass data from controller to views
+			//ViewData["ListOfCategoriesVD"] = categoryList; //another way to pass data from controller to views
+			//ViewModel is used to support a complex view when the view is supposed to display data from multiple models
+			BookWithCategoriesVM bookWithCategoriesVMobj = new BookWithCategoriesVM();
             bookWithCategoriesVMobj.Book = new Book();
-            bookWithCategoriesVMobj.ListOfCategories = listOfCategories;
+            //empty book object to hold the form data
+            bookWithCategoriesVMobj.ListOfCategories = categoryList;
+
             return View(bookWithCategoriesVMobj);
         }
 
         [HttpPost]
-        public IActionResult Create(BookWithCategoriesVM bookWithCategoriesVMobj, IFormFile imgFile)
+        public IActionResult Create(BookWithCategoriesVM bookWithCategoriesVM, IFormFile imgFile)
         {
             if (ModelState.IsValid)
             {
@@ -61,14 +60,14 @@ namespace Books.Areas.Admin.Controllers
                         imgFile.CopyTo(fileStream);//Saves the file in the specified location.
                     }
                     //save the url in the Book model
-                    bookWithCategoriesVMobj.Book.ImgUrl = @"\Images\" + imgFile.FileName;
+                    bookWithCategoriesVM.Book.ImgUrl = @"\Images\" + imgFile.FileName;
                 }
 
-                _dbContext.Books.Add(bookWithCategoriesVMobj.Book);
+                _dbContext.Books.Add(bookWithCategoriesVM.Book);
                 _dbContext.SaveChanges();
-                return RedirectToAction("Index");
+                return RedirectToAction("Index", "Book");
             }
-            return View(bookWithCategoriesVMobj);//If the model state is not valid, we want to return the user back to the Create view, and we want to pass in the newBook object that they just tried to create so that they can see what they did wrong.
+            return View(bookWithCategoriesVM);//returns if model state is not valid
         }
 
         [HttpGet]
@@ -76,7 +75,7 @@ namespace Books.Areas.Admin.Controllers
         {
             Book book = _dbContext.Books.Find(id);
 
-            IEnumerable<SelectListItem> listOfCategories = _dbContext.Categories.ToList().Select(
+            IEnumerable<SelectListItem> categoryList = _dbContext.Categories.ToList().Select(
                 o => new SelectListItem
                 {
                     Text = o.Name,
@@ -85,12 +84,12 @@ namespace Books.Areas.Admin.Controllers
 
             BookWithCategoriesVM bookWithCategoriesVM = new BookWithCategoriesVM();
             bookWithCategoriesVM.Book = book;
-            bookWithCategoriesVM.ListOfCategories = listOfCategories;
+            bookWithCategoriesVM.ListOfCategories = categoryList;
             return View(bookWithCategoriesVM);
         }
 
         [HttpPost]
-        public IActionResult Edit(BookWithCategoriesVM bookWithCategoriesVMobj, IFormFile? imgFile)
+        public IActionResult Edit(BookWithCategoriesVM bookWithCategoriesVM, IFormFile? imgFile)
         {
             string wwwrootPath = _environment.WebRootPath;
 
@@ -98,9 +97,9 @@ namespace Books.Areas.Admin.Controllers
             {
                 if(imgFile !=null)
                 {
-                    if(!string.IsNullOrEmpty(bookWithCategoriesVMobj.Book.ImgUrl))
+                    if(!string.IsNullOrEmpty(bookWithCategoriesVM.Book.ImgUrl))
                     {
-                        var oldImgPath = Path.Combine(wwwrootPath, bookWithCategoriesVMobj.Book.ImgUrl.TrimStart('\\'));
+                        var oldImgPath = Path.Combine(wwwrootPath, bookWithCategoriesVM.Book.ImgUrl.TrimStart('\\'));
 
                         if(System.IO.File.Exists(oldImgPath))
                         {
@@ -111,14 +110,14 @@ namespace Books.Areas.Admin.Controllers
                     {
                         imgFile.CopyTo(fileStream);
                     }
-                    bookWithCategoriesVMobj.Book.ImgUrl = @"\Images\" + imgFile.FileName;
+                    bookWithCategoriesVM.Book.ImgUrl = @"\Images\" + imgFile.FileName;
                 }
-                _dbContext.Books.Update(bookWithCategoriesVMobj.Book);
+                _dbContext.Books.Update(bookWithCategoriesVM.Book);
                 _dbContext.SaveChanges();
 
-                return RedirectToAction("Index");
+                return RedirectToAction("Index", "Book");
             }
-            return View(bookWithCategoriesVMobj);
+            return View(bookWithCategoriesVM);
         }
 
         [HttpGet]

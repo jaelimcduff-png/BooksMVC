@@ -19,7 +19,7 @@ namespace Books.Areas.Customer.Controllers
         }
         public IActionResult Index()
         {
-            var listOfBooks = _dbContext.Books.Include(c => c.category);
+            var listOfBooks = _dbContext.Books.Include(c => c.Category);
 
             return View(listOfBooks.ToList());
         }
@@ -37,7 +37,7 @@ namespace Books.Areas.Customer.Controllers
 
         public IActionResult Details(int id)
         {
-            var book = _dbContext.Books.Include(b => b.category).FirstOrDefault(b => b.BookId == id); ;
+            var book = _dbContext.Books.Include(b => b.Category).FirstOrDefault(b => b.BookId == id); ;
 
             var cartItem = new CartItem()
             {
